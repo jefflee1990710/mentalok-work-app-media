@@ -1,5 +1,5 @@
 {
-  "sdkVersion": 2, "id": "mentalok.workmedia", "name": "WorkMedia", "version": "0.1.0",
+  "sdkVersion": 2, "id": "mentalok.workmedia", "name": "WorkMedia", "version": "0.1.1",
   "icon":"dist/icon.png",
   "runtime": {"type":"web","entry":"dist/index.html"},
   "permissions": ["files","workflow","agent.tools"],
