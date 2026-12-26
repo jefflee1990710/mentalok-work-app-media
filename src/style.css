@@ -1,0 +1,27 @@
+/* @module workmedia/shell */
+body { margin:0; font:14px system-ui,sans-serif; background:var(--mentalok-background); color:var(--mentalok-text) }
+main { min-height:100dvh; display:grid; grid-template-rows:auto 1fr auto; grid-template-columns:minmax(0,1fr) }
+header,footer { padding:12px 18px; display:flex; align-items:center; justify-content:space-between }
+header {border-bottom:1px solid var(--mentalok-border);padding:8px 14px}
+footer {border-top:1px solid var(--mentalok-border);font-size:12px;padding:8px 14px}
+aside {padding:8px 14px;max-height:38vh;overflow:auto}
+main :is(header,aside,footer) {font-family:var(--mentalok-font-family)}
+main :is(header,aside) :is(input,select,button) {box-sizing:border-box;font-size:13px;min-height:32px;padding:5px 10px}
+main :is(header,aside) :focus-visible {outline:2px solid var(--mentalok-focus-ring);outline-offset:2px}
+.tools label {max-width:100%;overflow-wrap:anywhere}
+.tools label input {min-width:0}
+.tools span {flex-wrap:wrap}
+@media(max-width:540px){main section {padding:8px} main .tools {gap:5px} aside {padding-inline:10px}}
+.tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:6px 0 }
+.tools label { display:flex; align-items:center; gap:6px }
+.tools input,.tools select { font:inherit; color:inherit; background:var(--mentalok-surface); border:1px solid var(--mentalok-border); padding:7px; border-radius:7px; max-width:100% }
+.tools input[type=number] { width:72px }
+.tools span { display:flex; max-width:100%; overflow-wrap:anywhere }
+.tools span button { background:var(--mentalok-surface);color:inherit }
+.tools button:disabled { opacity:.55;cursor:default }
+header button,aside button { border:none; border-radius:8px; padding:8px 14px; background:var(--mentalok-accent); color:var(--mentalok-accent-foreground); cursor:pointer; font:inherit }
+section { background:var(--mentalok-surface); display:grid; place-items:center; text-align:center; grid-template-columns:minmax(0,1fr); padding:16px }
+section [data-media-player] { width:100%; max-width:1100px; text-align:left }
+section [data-view-type=video]:not([data-fullscreen]) { max-height:calc(100dvh - 150px) }
+h1 { font-size:22px }
+p,footer { color:var(--mentalok-text-muted); overflow-wrap:anywhere }

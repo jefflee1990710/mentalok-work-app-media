@@ -1,0 +1,30 @@
+{
+  "name": "mentalok-workmedia",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build --base ./ && node scripts/assets.mjs && node node_modules/@mentalok.io/app-sdk/pack.js",
+    "validate": "node scripts/validate.mjs",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "dependencies": {
+    "@mentalok.io/app-sdk": "0.7.0",
+    "@vidstack/react": "1.15.7",
+    "media-captions": "^1.0.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "fflate": "^0.8.2",
+    "playwright-core": "^1.58.0",
+    "pngjs": "^7.0.0",
+    "typescript": "5.9.3",
+    "vite": "^8.0.0"
+  }
+}

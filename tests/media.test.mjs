@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const load = () => import('../src/media.ts');
+test('SDK chunks form one typed blob; replacement and teardown revoke URLs', async () => {
+  const { createSource } = await load();
+  const source = createSource();
+  const a = await source.open('A.MP3', [new Uint8Array([1]), new Uint8Array([2])]);
+  const blob = await (await fetch(a.url)).blob();
+  assert.equal(blob.type, 'audio/mpeg');
+  assert.equal(blob.size, 2);
+  const b = await source.open('b.mp4', [new Uint8Array([3])]);
+  await assert.rejects(fetch(a.url));
+  source.close();
+  await assert.rejects(fetch(b.url));
+});
+test('late reads cannot replace a newer open', async () => {
+  const { createSource } = await load();
+  const src = createSource();
+  const first = src.open('a.wav', [new Uint8Array([1])]);
+  const second = src.open('b.wav', [new Uint8Array([2])]);
+  await assert.rejects(first, /superseded/);
+  await second; src.close();
+});
+test('live commands reject stale state and report actual position, play and pause', async () => {
+  const { execute } = await load();
+  const media = {currentTime:2, duration:10, paused:true, readyState:4, async play(){this.paused=false}, pause(){this.paused=true}};
+  let revision = 'v1';
+  const run = (operation, args={}) => execute(media, () => revision, operation, args);
+  assert.equal((await run('status')).seconds, 2);
+  await assert.rejects(run('seek',{revision:'old',seconds:4}), /stale/);
+  await assert.rejects(run('seek',{revision,seconds:11}), /range/);
+  assert.equal(media.currentTime, 2);
+  assert.equal((await run('seek',{revision,seconds:4})).seconds, 4);
+  assert.equal((await run('play',{revision})).paused,false);
+  assert.equal((await run('pause',{revision})).paused,true);
+  media.play = async () => { revision = 'v2'; };
+  await assert.rejects(run('play',{revision}), /stale/);
+});
+test('two views cannot steal requests, acknowledgments or expired leases', () => {
+  let now = 1000, state, id = 0;
+  const run = vm.runInNewContext(readFileSync('public/automation.js','utf8')+';run',{Date:{now:()=>now}});
+  const call = (operation,input) => {
+    const next = run({operation,input,state,runId:String(++id)});
+    state = next.state ?? state;
+    return next.output;
+  };
+  const a = {token:'a'}, b = {token:'b'};
+  assert.ok(call('status','').error);
+  assert.equal(call('register',a).token,'a');
+  assert.ok(call('register',b).error);
+  assert.equal(state.views.length,1);
+  assert.ok(call('status','{}').error);
+  assert.ok(call('play','{"token":"b","revision":"r"}').error);
+  const ticket = call('status','').awaitEditor;
+  assert.ok(ticket);
+  assert.equal(call('seek','{"token":"a","revision":"r","seconds":1}').error,'busy');
+  assert.ok(call('ack',{...b,ticket,result:{seconds:8}}).error);
+  assert.ok(call('leave',b).error);
+  assert.equal(call('register',a).request.ticket,ticket);
+  call('ack',{...a,ticket,result:{seconds:3}});
+  assert.equal(state.response.id,ticket);
+  assert.equal(state.response.output.token,'a');
+  assert.equal(state.response.output.seconds,3);
+  const next = call('status','{"token":"a"}').awaitEditor;
+  assert.ok(next);
+  assert.equal(state.response.id,ticket);
+  now += 30000;
+  assert.ok(call('ack',{...a,ticket:next,result:{}}).error);
+  assert.equal(call('register',b).token,'b');
+  assert.equal(state.request,undefined);
+  call('leave',b);
+  assert.equal(state.views.length,0);
+  assert.ok(call('status','').error);
+});
