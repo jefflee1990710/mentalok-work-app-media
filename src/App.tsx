@@ -1,4 +1,5 @@
 'use client';
+import {agentActions,agentFrame} from '@mentalok.io/app-sdk/agent';
 /** @module workmedia/app */
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { files, type FileHandle } from '@mentalok.io/app-sdk/files';
@@ -78,7 +79,18 @@ export function App() {
       {session ? <Player key={session.source.url} session={session} onError={()=>setMessage(t.failed)} /> :
         <div><h1>{t.title}</h1><p>MP3 · WAV · OGG · M4A · FLAC · MP4 · WebM</p></div>}
     </section>
-    {session && <Controls key={session.source.url} session={session} run={run}/>}
+    {session && <Controls key={session.source.url} session={session} run={run} share={preview?undefined:(start,end,frame)=>{
+      const media=provider();
+      if(!media||media.currentSrc!==session.source.url)return setMessage(t.failed);
+      const title=session.source.name;
+      try{
+        if(frame&&media instanceof HTMLVideoElement){
+          agentActions({context:[agentFrame(media,`${title} · ${media.currentTime.toFixed(2)}s`)],actions:['Describe this frame','Extract visible text','Translate the captions']});return;
+        }
+        const text=session.cues.filter(c=>c.start<end&&c.end>start).map(c=>`[${c.start}–${c.end}] ${c.text}`).join('\n');
+        agentActions({context:[{type:'selection',title,range:`${start}–${end}s`,text}],actions:['Summarize this segment','Translate subtitles preserving timestamps','Generate chapters','Extract highlights','Write a YouTube description','Create meeting notes','Write a short video script']});
+      }catch{setMessage(t.failed);}
+    }}/>}
     <footer role="status">{message || session?.source.name || (preview ? t.previewLabel : t.offline)}</footer>
   </main>;
 }

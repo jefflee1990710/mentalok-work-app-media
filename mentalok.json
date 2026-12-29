@@ -1,8 +1,8 @@
 {
-  "sdkVersion": 2, "id": "mentalok.workmedia", "name": "WorkMedia", "version": "0.1.1",
+  "sdkVersion": 2, "id": "mentalok.workmedia", "name": "WorkMedia", "version": "0.1.2",
   "icon":"dist/icon.png",
   "runtime": {"type":"web","entry":"dist/index.html"},
-  "permissions": ["files","workflow","agent.tools"],
+  "permissions": ["files","workflow","agent.tools", "agent.draft", "agent.message", "agent.request"],
   "fileAssociations": [{"actions":["open"],"extensions":[".mp3",".wav",".ogg",".m4a",".flac",".mp4",".webm"]}],
   "tools": [
     {"name":"play_range","description":"Play a range then pause. JSON: token, revision from fresh status, start and end in seconds. Verify rangeEnd and playback state."},

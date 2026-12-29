@@ -1,6 +1,6 @@
 {
   "name": "mentalok-workmedia",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -12,7 +12,7 @@
     "smoke": "node tests/smoke.mjs"
   },
   "dependencies": {
-    "@mentalok.io/app-sdk": "0.7.0",
+    "@mentalok.io/app-sdk": "file:vendor/mentalok.io-app-sdk-0.10.0.tgz",
     "@vidstack/react": "1.15.7",
     "media-captions": "^1.0.4",
     "react": "^19.2.0",
